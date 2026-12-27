@@ -11,7 +11,9 @@ While the version is `0.y.z`, a minor bump may change the configuration format.
      (develop -> main), date that section on develop, through a pull request
      (`## [X.Y.Z] - YYYY-MM-DD`): CI refuses to release an undated one. -->
 
-## [Unreleased]
+## [0.1.1-linksys.1] - 2026-12-27
+
+First version with the Linksys LGS328MPC, based on 0.1.1 of the original project.
 
 ### Added
 
@@ -106,6 +108,6 @@ NETGEAR GS810EMX since 2026-12-21.
 - On a site with a UniFi OS gateway, the uplink rate the controller shows is
   computed by the gateway, not from the bridge's counters.
 
-[Unreleased]: https://github.com/JohanDevl/switch-inform-bridge/compare/v0.1.1...HEAD
+[0.1.1-linksys.1]: https://github.com/matzZz/switch-inform-bridge-linksys/releases/tag/v0.1.1-linksys.1
 [0.1.1]: https://github.com/JohanDevl/switch-inform-bridge/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/JohanDevl/switch-inform-bridge/releases/tag/v0.1.0
