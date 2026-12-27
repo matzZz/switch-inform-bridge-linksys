@@ -1,0 +1,21 @@
+# Alle Zeilen mit "ANPASSEN" ändern.
+
+[switch]
+driver = "snmp"
+model = "LGS328MPC"
+host = "192.168.1.X"                        # ANPASSEN: IP des Linksys
+# Nur falls die Port-Erkennung scheitert: ifIndex von Port 1 bis 28
+# if_indexes = [1, 2, 3, ...]
+
+[inform]
+url = "http://192.168.1.Y:8080/inform"      # ANPASSEN: IP des Cloud Key
+mac = "XX:XX:XX:XX:XX:XX"                     # ANPASSEN: MAC des Linksys
+ip = "192.168.1.X"                          # ANPASSEN: IP des Linksys
+hostname = "LGS328MPC"
+uplink_port = 1                               # ANPASSEN: Linksys-Port, an dem der Gateway hängt
+state_file = "/data/state.json"
+
+# Optional, für die Linie in der Topologie:
+# [inform.uplink_neighbor]
+# chassis_mac = "XX:XX:XX:XX:XX:XX"           # MAC des Gateway Lite laut UniFi
+# port = 1                                    # LAN-Port am Gateway, wie UniFi ihn zeigt

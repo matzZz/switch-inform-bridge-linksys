@@ -1,0 +1,111 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+While the version is `0.y.z`, a minor bump may change the configuration format.
+
+<!-- The CI publishes the section whose heading matches the version in
+     Cargo.toml as the GitHub Release notes. Before the release PR
+     (develop -> main), date that section on develop, through a pull request
+     (`## [X.Y.Z] - YYYY-MM-DD`): CI refuses to release an undated one. -->
+
+## [Unreleased]
+
+### Added
+
+* `snmp` driver (read-only SNMPv2c, standard MIBs) for the Linksys LGS328MPC,
+  including its MAC address table; `switch.if_indexes` overrides port detection.
+* PoE on/off per port for the `snmp` driver, and the watts per port when a
+  web user is set (`SIB_SWITCH_WEB_USER`, `SIB_SWITCH_WEB_PASSWORD`).
+* Packet, multicast, broadcast, error and drop counters per port for the `snmp`
+  driver.
+* CPU load, memory and temperature of the switch for the `snmp` driver, when a
+  web user is set.
+* UniFi models `US24PRO` and `USWED72`.
+
+## [0.1.1] - 2026-12-22
+
+Maintenance release, and the first one with a public repository. The switch
+and controller behaviour is unchanged.
+
+### Changed
+
+- The repository is renamed `switch-inform-bridge` (was `netgear-unifi-bridge`),
+  matching the binary and image names. Old URLs redirect.
+- Dependencies: `rand` 0.10 (inform IVs still come from the OS-seeded
+  thread-local CSPRNG), `toml` 1.2 (the configuration file may now use
+  TOML 1.1 syntax, such as multi-line inline tables), `scraper` 0.29 (NETGEAR
+  page parsing, same results on the fixtures). `rand` 0.8 and the old `phf`
+  crates leave the dependency tree. `aes` stays on 0.8 with `cbc` 0.1 and
+  `aes-gcm` 0.10: the 0.9 line needs Rust 1.89, above the 1.88 MSRV. (#17)
+- Dependencies: `md-5` 0.11 (NETGEAR login hash, same output on the test
+  vectors, non-ASCII passwords included) and `thiserror` 2. (#19, #21, #23)
+- README: ten Mermaid diagrams (architecture, switch session, adoption,
+  topology, traffic rates and more). (#18, #22)
+- Images and binaries are now built on GitHub-hosted runners.
+- README: with Docker on Linux, the password file must belong to the
+  container's user (uid 65532), otherwise the bridge cannot read it.
+
+## [0.1.0] - 2026-12-21
+
+First version: step 1 of the project, **read-only**. In production against a
+NETGEAR GS810EMX since 2026-12-21.
+
+### Added
+
+- Inform protocol on behalf of a non-UniFi switch: TNBU framing, AES-128-CBC
+  and AES-128-GCM, zlib and snappy, adoption with the factory key then the
+  device key (stored in a `0600` state file). Configuration pushed by the
+  controller is acknowledged and logged, never applied; upgrade and reboot
+  commands are ignored. No discovery broadcast. (#1)
+- `netgear-plus` driver for the NETGEAR "Plus" EMx web UI, tested on the
+  GS810EMX (GS110EMX and XS512EM untested): an allow-list of five requests,
+  a single login POST, an 8 s deadline per session, a logout on every path
+  (error, timeout, panic, cancellation), at most one read per minute, with
+  back-off. Reads port link, speed, duplex, byte counters and CRC errors. (#1)
+- Impersonated UniFi model chosen from the port layout through a table
+  (`USLP8P` for the GS810EMX), and a reported firmware version that the
+  controller (UniFi Network 10.6) does not offer to upgrade. (#1)
+- `run`, `check` and `read-once` commands; lab mode on captured, anonymised
+  pages (`switch.fixtures_dir`). (#1)
+- `[inform.uplink_neighbor]`: a declared upstream device, reported as the
+  LLDP neighbour of the uplink port, so the controller draws the link to the
+  gateway. (#3)
+- Per-port `mac_table` in the payload, for drivers that can read one (the
+  EMx cannot). (#3)
+- `[[inform.static_clients]]`: optional, declarative list of clients per
+  port, reported while their port has link, validated at start-up. (#4)
+- `[inform.uplink_neighbor] port_mac`, and the uplink neighbour in the uplink
+  port's `mac_table`, so the controller resolves the gateway port number. (#6)
+- Steady traffic rates: byte counters ramp linearly between two reads, so the
+  controller's own rate computation shows a steady rate instead of zeros and
+  spikes; counter resets and impossible deltas are held rather than shown as
+  spikes, for rx and tx separately. (#3, #4)
+- The state file records the MAC its key was issued for; the bridge refuses
+  to start if `inform.mac` no longer matches it. (#3, #4)
+- Container image: distroless static, non-root (uid 65532), `/data` owned by
+  that user so a named volume is writable; the bridge checks at start-up that
+  it can write its state. (#1, #8)
+- Release pipeline: multi-arch image (`linux/amd64`, `linux/arm64`,
+  cross-compiled) on GHCR, static musl release binaries with SHA-256
+  checksums, and a GitHub Release per version, all published by CI from
+  `main`. CI on a self-hosted runner, MSRV check (Rust 1.88), `cargo-deny`
+  audit, Dependabot. (#2, #8)
+- README, `CONTRIBUTING.md`, `SECURITY.md`, issue and pull request templates.
+  (#5, #8)
+
+### Known limitations
+
+- Read-only: nothing set in the controller is applied to the switch.
+- The EMx web UI has no MAC address table: clients behind the switch are not
+  learnt (see `static_clients`).
+- The uplink neighbour is declared, not read: it goes stale if the cable
+  moves.
+- On a site with a UniFi OS gateway, the uplink rate the controller shows is
+  computed by the gateway, not from the bridge's counters.
+
+[Unreleased]: https://github.com/JohanDevl/switch-inform-bridge/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/JohanDevl/switch-inform-bridge/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/JohanDevl/switch-inform-bridge/releases/tag/v0.1.0

@@ -1,0 +1,8 @@
+/target
+*.tmp
+/state.json
+/lab/
+.DS_Store
+.env
+*.bak*
+state.json

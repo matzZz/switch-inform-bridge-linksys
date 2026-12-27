@@ -1,0 +1,22 @@
+[package]
+name = "switch-inform-snmp"
+description = "Read-only SNMPv2c backend using standard MIBs (Linksys LGS328MPC)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+switch-inform-core.workspace = true
+async-trait.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
